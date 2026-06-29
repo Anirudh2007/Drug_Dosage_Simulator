@@ -1,214 +1,86 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Theophylline Pharmacokinetic Simulator (ODE-Based)</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
-                         Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px 16px 40px;
-            line-height: 1.6;
-            color: #222;
-            background-color: #fafafa;
-        }
-        h1, h2, h3 {
-            color: #111;
-        }
-        code {
-            font-family: "Fira Code", "Consolas", "Courier New", monospace;
-            background: #f2f2f2;
-            padding: 2px 4px;
-            border-radius: 3px;
-            font-size: 0.95em;
-        }
-        pre {
-            background: #f2f2f2;
-            padding: 10px 12px;
-            border-radius: 4px;
-            overflow-x: auto;
-            font-size: 0.95em;
-        }
-        .tagline {
-            color: #555;
-            font-size: 0.98em;
-        }
-        ul {
-            margin-top: 0;
-        }
-        hr {
-            margin: 24px 0;
-        }
-        .badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 0.8em;
-            background: #e3f2fd;
-            color: #0d47a1;
-            margin-right: 6px;
-        }
-    </style>
-</head>
-<body>
+# Drug Dosage Simulator
 
-    <h1>Theophylline Pharmacokinetic Simulator (ODE-Based)</h1>
-    <p class="tagline">
-        An interactive pharmacokinetic simulator using ordinary differential equations (ODEs),
-        RK4 numerical integration, and real clinical Theophylline data.
-    </p>
+## 📌 Overview
+Drug Dosage Simulator is a Python project that simulates drug concentration over time using dosage amount, dosing interval, and simulation duration.
 
-    <hr>
+## 🎯 Motivation & Problem Statement
+Drug concentration changes continuously after each dose.  
+This project models that behavior to show how dosing parameters affect concentration trends across time.
 
-    <h2>Overview</h2>
-    <p>
-        This project models the plasma concentration of Theophylline after oral administration
-        using a one-compartment pharmacokinetic model with first-order absorption and
-        elimination. The model is calibrated on a real clinical dataset and solved
-        numerically with a fourth-order Runge&ndash;Kutta (RK4) method. An interactive
-        <strong>Streamlit</strong> interface allows users to explore different dosing
-        regimens and automatically receive a recommended fixed-interval schedule based on
-        time spent within the therapeutic window.
-    </p>
+## 🏗️ Project Architecture
+```mermaid
+flowchart TD
+    A[Input Parameters] --> B[Simulation Engine]
+    B --> C[Time-step Concentration Update]
+    C --> D[Concentration-Time Output]
+    D --> E[Result Visualization]
+```
 
-    <h2>Features</h2>
-    <ul>
-        <li>One-compartment ODE model with first-order absorption and elimination.</li>
-        <li>Model parameters calibrated using real Theophylline concentration data.</li>
-        <li>Numerical solution via fixed-step RK4 with high temporal resolution.</li>
-        <li>Multi-dose simulation with user-controlled:
-            <ul>
-                <li>Dose per administration</li>
-                <li>Dose interval</li>
-                <li>Number of doses</li>
-                <li>Total simulation time</li>
-            </ul>
-        </li>
-        <li>Automatic computation of:
-            <ul>
-                <li>Maximum and minimum concentration (C<sub>max</sub>, C<sub>min</sub>)</li>
-                <li>Time above MEC (10 mg/L) and above MTC (20 mg/L)</li>
-                <li>Total time spent inside the therapeutic window (10&ndash;20 mg/L)</li>
-            </ul>
-        </li>
-        <li>Fixed-interval recommendation engine that:
-            <ul>
-                <li>Scans candidate intervals</li>
-                <li>Rejects toxic regimens (C &gt; MTC)</li>
-                <li>Selects the schedule with maximum time in the therapeutic window</li>
-            </ul>
-        </li>
-        <li>Fully interactive web app built with Streamlit.</li>
-    </ul>
+## 🤖 Model & Methodology
+The simulator:
+1. Takes dosing parameters as input  
+2. Iterates through time steps  
+3. Applies dose events at scheduled intervals  
+4. Updates concentration at each step using the implemented decay/elimination logic  
+5. Returns concentration values for analysis/visualization  
 
-    <h2>Repository Structure</h2>
-    <pre><code>theophylline-pk-ode-simulator/
-├── src/
-│   └── pk_interactive_app.py
-├── report/
-│   ├── final_report.pdf
-│   └── report_source.tex
-├── plots/
-│   └── example_output.png
-├── requirements.txt
-├── README.md
-└── LICENSE
-</code></pre>
+## 🛠️ Tech Stack
+- Python
 
-    <p><em>Note:</em> Folder names are suggestions; you can adjust them to match your actual layout.</p>
+## ⚡ Quick Start
+```bash
+git clone https://github.com/Anirudh2007/Drug_Dosage_Simulator.git
+cd Drug_Dosage_Simulator
+python -m venv .venv
+```
 
-    <h2>Installation</h2>
+Activate environment:
 
-    <h3>1. Clone the repository</h3>
-    <pre><code>git clone https://github.com/&lt;your-username&gt;/theophylline-pk-ode-simulator.git
-cd theophylline-pk-ode-simulator
-</code></pre>
+- **Windows**
+```bash
+.venv\Scripts\activate
+```
 
-    <h3>2. Install dependencies</h3>
-    <p>All required Python libraries are listed in <code>requirements.txt</code>:</p>
-    <pre><code>pip install -r requirements.txt
-</code></pre>
+- **macOS/Linux**
+```bash
+source .venv/bin/activate
+```
 
-    <h2>Running the Streamlit App</h2>
-    <p>From the project root directory, run:</p>
-    <pre><code>streamlit run src/pk_interactive_app.py
-</code></pre>
+Install dependencies and run:
+```bash
+pip install -r requirements.txt
+python main.py
+```
 
-    <p>
-        This will start the Streamlit server and open the interactive simulator
-        in your web browser. From there, you can:
-    </p>
-    <ul>
-        <li>Choose dose amount, dosing interval, number of doses, and total time.</li>
-        <li>Visualise the resulting concentration&ndash;time curve.</li>
-        <li>Compare the simulated regimen to the calibrated single-dose curve and real data points.</li>
-        <li>View key metrics such as C<sub>max</sub>, C<sub>min</sub>, and time in the therapeutic window.</li>
-        <li>See an automatically generated fixed-interval dosing recommendation.</li>
-    </ul>
+## 📈 Results
+The project outputs drug concentration trends over time based on selected dosing inputs.
 
-    <h2>Dataset</h2>
-    <p>
-        The project uses the publicly available <strong>Theoph</strong> dataset included in
-        the R <code>datasets</code> package. It contains plasma Theophylline concentrations
-        measured at multiple time points after a single oral dose in several subjects.
-    </p>
-    <ul>
-        <li>Dataset reference: <code>Theoph</code> (R <code>datasets</code> package)</li>
-        <li>CSV link used in the code:<br>
-            <a href="https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/datasets/Theoph.csv" target="_blank">
-                https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/datasets/Theoph.csv
-            </a>
-        </li>
-    </ul>
-    <p>
-        The application automatically downloads and processes this dataset at runtime;
-        no manual download is required.
-    </p>
+## 🖥️ Usage
+Run:
+```bash
+python main.py
+```
 
-    <h2>Technical Details</h2>
-    <ul>
-        <li>Model type: one-compartment, first-order absorption and elimination.</li>
-        <li>Calibration: non-linear least squares fit of parameters
-            (S, k<sub>a</sub>, k<sub>e</sub>) to the mean concentration&ndash;time curve.</li>
-        <li>Solver: custom fixed-step RK4 implementation with time step
-            <code>dt = 0.02</code> hours.</li>
-        <li>Therapeutic window:
-            <ul>
-                <li>MEC (Minimum Effective Concentration) = 10 mg/L</li>
-                <li>MTC (Maximum Tolerated Concentration) = 20 mg/L</li>
-            </ul>
-        </li>
-        <li>Recommendation engine: scans fixed intervals between 3.0 and 12.5 hours and
-            selects the safe regimen that maximises total time in the therapeutic window.
-        </li>
-    </ul>
+Set dosing parameters in the script/input interface provided in the repository.
 
-    <h2>Requirements</h2>
-    <p>The project depends on the following Python packages:</p>
-    <pre><code>numpy
-pandas
-matplotlib
-scipy
-streamlit
-requests
-</code></pre>
+## 🔍 Project Walkthrough
+Core workflow:
+- Input collection
+- Simulation loop
+- Concentration update logic
+- Output generation
 
-    <h2>Report</h2>
-    <p>
-        A detailed academic report describing the model, numerical methods, calibration
-        process, and interactive interface is included in the <code>report/</code> directory.
-        It covers the ODE formulation, RK4 implementation, therapeutic window analysis
-        and the fixed-interval recommendation engine.
-    </p>
+## 🚀 Future Improvements
+- Refactor into modular files (`src/`, `tests/`)
+- Add input validation and error handling
+- Add unit tests for simulation logic
+- Add clearer output plots and summaries
+- Add documentation for model assumptions
 
-    <h2>Author</h2>
-    <p>
-        <strong>Anirudh Jain, Ayush Pandey, Sourabh, Vedant Kumar</strong><br>
-        Cluster Innovation Centre, University of Delhi
-    </p>
+## 📚 Lessons Learned
+- Building time-step simulation logic in Python
+- Translating dosing rules into computational updates
+- Structuring technical projects for clarity and reuse
 
-</body>
-</html>
+## 📜 License
+No license file is currently included.
