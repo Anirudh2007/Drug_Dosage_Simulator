@@ -1,3 +1,5 @@
+> **For learning only. This is not dosing advice.** This project is being rebuilt this week, so parts of this page describe the old version.
+
 # Drug Dosage Simulator
 
 ## 📌 Overview
