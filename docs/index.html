@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drug dosage simulator</title>
+<meta name="description" content="See how the level of a medicine in the blood builds up over repeated doses. For learning only, not dosing advice.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(40 16 16)'%3E%3Cpath d='M9 16h14v7a7 7 0 0 1-14 0z' fill='%23fff' stroke='%230c2b24'/%3E%3Cpath d='M9 9a7 7 0 0 1 14 0v8H9z' fill='%23d3203a'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="warning" aria-label="Warning"><strong>For learning only. This is not dosing advice.</strong> Never use it to decide a dose of any medicine. Ask a doctor or pharmacist.</aside>
+
+<header>
+  <h1>Drug dosage simulator</h1>
+  <p>Follow a capsule from the pack to the blood</p>
+  <!-- Medicine boxes carry braille. These four cells spell "dose". -->
+  <svg class="braille" viewBox="0 0 118 32" aria-hidden="true"><g><circle cx="7" cy="5" r="3.6"/><circle cx="19" cy="5" r="3.6"/><circle cx="19" cy="16" r="3.6"/><circle cx="39" cy="5" r="3.6"/><circle cx="39" cy="27" r="3.6"/><circle cx="51" cy="16" r="3.6"/><circle cx="71" cy="16" r="3.6"/><circle cx="71" cy="27" r="3.6"/><circle cx="83" cy="5" r="3.6"/><circle cx="103" cy="5" r="3.6"/><circle cx="115" cy="16" r="3.6"/></g></svg>
+</header>
+
+<main>
+<section class="tool" aria-label="Simulator">
+  <div class="pack-area">
+    <!-- page.js replaces the waiting cells with one button for each dose. They hold the place, so nothing jumps. -->
+    <div id="pack" class="pack" style="--parts:7" role="group" aria-label="Blister pack. Press a dose to skip it or take it again.">
+      <span class="cell waiting" aria-hidden="true"><svg viewBox="0 0 84 112"><use href="#foil" transform="translate(84) scale(-1 1)"/><use href="#dome"/></svg><span class="label">0 h</span></span>
+      <span class="cell waiting" aria-hidden="true"><svg viewBox="0 0 84 112"><use href="#foil" transform="translate(0 112) scale(1 -1)"/><use href="#dome"/></svg><span class="label">8 h</span></span>
+      <span class="cell waiting" aria-hidden="true"><svg viewBox="0 0 84 112"><use href="#foil" transform="translate(84 112) scale(-1 -1)"/><use href="#dome"/></svg><span class="label">16 h</span></span>
+      <span class="cell waiting" aria-hidden="true"><svg viewBox="0 0 84 112"><use href="#foil" transform=""/><use href="#dome"/></svg><span class="label">24 h</span></span>
+      <span class="cell waiting" aria-hidden="true"><svg viewBox="0 0 84 112"><use href="#foil" transform="translate(84) scale(-1 1)"/><use href="#dome"/></svg><span class="label">32 h</span></span>
+      <span class="cell waiting" aria-hidden="true"><svg viewBox="0 0 84 112"><use href="#foil" transform="translate(0 112) scale(1 -1)"/><use href="#dome"/></svg><span class="label">40 h</span></span>
+      <div id="ends" class="ends">
+        <button id="more" type="button" aria-label="Add a dose">+</button>
+        <button id="fewer" type="button" aria-label="Remove the last dose">&minus;</button>
+      </div>
+    </div>
+    <div class="pack-note"><svg id="arrow" style="display:none" viewBox="0 0 28 28" aria-hidden="true"><path d="M20 26C9 24 6 15 9 4M3 10L9 3L16 8"/></svg><p id="note">Skip a dose. See what happens.</p></div>
+    <p class="never">In this model only. Never skip or change a real dose without a doctor.</p>
+  </div>
+
+  <figure class="body-figure">
+    <svg id="flow" viewBox="0 0 480 800" role="img" aria-describedby="flow-text">
+      <defs>
+        <clipPath id="stomach-shape"><path d="M252 474C246 450 262 431 288 429C330 426 361 455 360 503C359 552 331 590 289 603C262 611 233 608 218 596C205 585 210 570 224 569C250 571 270 562 274 542C279 517 262 499 252 474Z"/></clipPath>
+        <clipPath id="flask-shape"><path d="M61 682H93V712L128 765C133 776 128 784 117 784H37C26 784 21 776 26 765L61 712Z"/></clipPath>
+      </defs>
+      <!-- The figure: head turned to the pack, chest facing us. It runs off the bottom edge. -->
+      <path class="skin" d="M262 24C208 20 171 50 168 96C167 104 163 109 164 117C165 123 169 126 167 131C162 141 152 150 146 158C143 163 146 167 152 168L161 170C163 174 160 177 156 180C151 184 149 189 154 192C160 195 169 194 178 194C172 200 162 203 157 208C152 213 156 218 161 220C164 224 160 228 159 233C157 246 167 256 183 256C197 255 211 249 222 244C226 262 226 285 214 300C196 320 146 326 108 344C70 362 52 398 45 446C36 520 30 640 26 800H462C462 660 458 540 450 452C445 402 428 364 392 345C368 333 344 326 337 306C331 288 333 262 339 240C346 214 358 184 357 136C355 70 322 28 262 24Z"/>
+      <!-- Hair, ear, eye, brow and the creases of the arms. -->
+      <path class="hair" d="M262 24C208 20 173 48 168 92C180 92 196 86 208 74C224 88 250 94 268 94C274 108 270 124 274 136C280 128 292 126 299 134C307 144 302 164 291 172C294 196 308 216 334 252C336 247 337 245 339 240C346 214 358 184 357 136C355 70 322 28 262 24Z"/>
+      <g class="line">
+        <path d="M283 142C290 138 296 144 294 153C292 161 285 165 281 168M284 150C288 150 289 154 286 158"/>
+        <path d="M186 122C192 128 201 129 208 125M190 128L187 132M197 130L196 135"/>
+        <path d="M181 108C191 101 203 101 212 106"/>
+        <path d="M156 162C159 160 163 160 165 163"/>
+        <path d="M222 244C236 238 250 226 258 212"/>
+        <path d="M112 470C104 560 104 690 112 800M398 470C405 560 402 690 394 800"/>
+        <path d="M214 330C196 334 170 336 148 344M314 330C334 334 356 336 376 345"/>
+      </g>
+      <!-- Mouth to stomach. -->
+      <path class="tube" id="gullet" d="M176 194C206 190 232 198 243 224C256 256 252 330 254 380C256 420 262 440 280 462"/>
+      <!-- Blood vessels. The colour comes from page.js. -->
+      <g class="vessels" id="vessels">
+        <path style="stroke-width:13" d="M236 396C232 360 214 350 198 366C184 382 190 430 190 480C190 560 192 610 192 660"/>
+        <path style="stroke-width:9" d="M192 655C190 700 170 740 162 800M192 655C200 700 246 730 262 800"/>
+        <path style="stroke-width:7" d="M222 362C232 330 268 320 272 276C276 240 262 214 262 186C262 150 250 130 230 112"/>
+        <path style="stroke-width:4" d="M262 186C276 170 312 178 326 150M262 160C284 140 300 116 296 84M250 134C254 112 240 92 246 66M230 112C216 104 206 88 206 74M268 250C286 244 300 226 314 214"/>
+        <path style="stroke-width:7" d="M206 360C176 352 132 356 106 388C84 420 80 500 74 580C70 660 66 720 64 800"/>
+        <path style="stroke-width:7" d="M234 362C280 350 350 350 392 384C420 412 424 500 428 580C430 660 432 720 432 800"/>
+        <path style="stroke-width:4" d="M79 530C94 560 92 600 88 650M90 420C104 440 100 470 104 500M425 520C412 560 418 600 414 660M412 420C396 440 402 470 392 500"/>
+        <path style="stroke-width:4" d="M192 500C170 508 150 500 134 520M192 480C212 476 224 488 246 486M192 612C206 606 212 612 222 610M192 640C206 650 214 672 230 684"/>
+      </g>
+      <g class="pulse" id="pulse">
+        <path d="M198 366C184 382 190 430 190 480C190 560 192 610 192 660"/>
+        <path d="M222 362C232 330 268 320 272 276C276 240 262 214 262 186C262 150 250 130 230 112"/>
+        <path d="M206 360C176 352 132 356 106 388C84 420 80 500 74 580C70 660 66 720 64 800"/>
+        <path d="M234 362C280 350 350 350 392 384C420 412 424 500 428 580C430 660 432 720 432 800"/>
+      </g>
+      <!-- Heart -->
+      <path class="heart" id="heart" d="M232 446C206 434 188 412 194 390C199 374 218 370 229 383C235 367 259 364 268 380C277 400 260 432 232 446Z"/>
+      <!-- Bowel, then stomach on top. -->
+      <path class="bowel-edge" d="M226 584C204 596 214 640 250 636C290 632 340 620 362 644C378 668 350 684 320 680C280 676 236 670 230 694C228 718 270 718 306 718C342 718 368 724 362 746C354 766 320 758 290 758"/>
+      <path class="bowel" d="M226 584C204 596 214 640 250 636C290 632 340 620 362 644C378 668 350 684 320 680C280 676 236 670 230 694C228 718 270 718 306 718C342 718 368 724 362 746C354 766 320 758 290 758"/>
+      <g clip-path="url(#stomach-shape)">
+        <rect class="stomach" x="200" y="428" width="164" height="178"/>
+        <rect class="juice" id="gut-fill" x="200" y="428" width="164" height="178"/>
+      </g>
+      <!-- The capsule while it dissolves. page.js shrinks it as the model empties the gut. -->
+      <use id="dissolving" href="#capsule" visibility="hidden"/>
+      <path class="organ" d="M252 474C246 450 262 431 288 429C330 426 361 455 360 503C359 552 331 590 289 603C262 611 233 608 218 596C205 585 210 570 224 569C250 571 270 562 274 542C279 517 262 499 252 474Z"/>
+      <path class="fold" d="M330 456C346 478 350 510 338 540M314 452C328 474 332 504 322 530M262 586C280 584 296 576 306 564"/>
+      <!-- Kidney, tube and flask: what has left the blood. -->
+      <path class="kidney" d="M146 560C126 556 112 576 114 604C116 632 134 648 150 640C162 632 160 618 152 608C146 600 148 590 156 584C164 576 160 562 146 560Z"/>
+      <path class="tube thin" d="M152 612C140 650 84 640 78 690"/>
+      <g clip-path="url(#flask-shape)">
+        <rect class="glass" x="20" y="712" width="114" height="74"/><rect class="glass" x="55" y="676" width="44" height="40"/>
+        <rect class="amber-fill" id="gone-fill" x="20" y="712" width="114" height="72"/>
+      </g>
+      <path class="flask" d="M55 682H99M61 682V712L26 765C21 776 26 784 37 784H117C128 784 133 776 128 765L93 712V682"/>
+      <path class="mark" d="M100 734H108M106 746H116M112 758H124"/>
+    </svg>
+    <div class="amounts">
+      <p class="gut">Gut <b id="gut"></b><small>into the blood, ka <span id="ka">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> per hour</small></p>
+      <p class="blood">Blood <b id="blood"></b><small>out again, ke <span id="ke">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> per hour</small></p>
+      <p class="gone">Gone <b id="gone"></b><small>cleared from the blood</small></p>
+      <p id="flow-text"></p>
+    </div>
+  </figure>
+
+  <div class="picture">
+    <ul class="legend">
+      <li><span class="key main"></span>All 12 people together</li>
+      <li id="people-key"><span class="key person"></span>Each person</li>
+      <li id="ghost-key" hidden><span class="key ghost"></span>Nothing skipped</li>
+    </ul>
+    <div class="timeline">
+      <svg id="chart" class="chart" role="img" aria-label="Line chart of the level in the blood over time" aria-describedby="summary"></svg>
+      <input id="cursor" type="range" min="0" step="any" value="17" aria-label="Time on the chart">
+    </div>
+    <div class="cursor-row">
+      <button id="play" type="button">Play</button>
+      <button id="fast" type="button" class="quiet" aria-pressed="false" aria-label="3&times; speed">3&times;</button>
+      <label for="cursor">Hour <b id="hour"></b> <span><b id="level"></b> mg/L</span></label>
+    </div>
+  </div>
+
+  <div class="controls">
+    <p id="study-note">In the study each person took one dose, 0.85 to 1.02 times the average. Other doses, and repeated doses, were not measured.</p>
+    <div><label for="size">Dose <output id="size-out" for="size"></output></label>
+    <input id="size" type="range" min="0.5" max="1.5" step="0.1" value="1" aria-describedby="study-note"></div>
+    <div><label for="every">Hours between doses <output id="every-out" for="every"></output></label>
+    <input id="every" type="range" min="4" max="24" step="0.5" value="8"></div>
+    <div><label for="hours">Hours shown <output id="hours-out" for="hours"></output></label>
+    <input id="hours" type="range" min="24" max="168" step="12" value="72"></div>
+    <label class="check"><input id="people" type="checkbox" checked> Show 12 people</label>
+  </div>
+  <svg id="flyer" viewBox="22 12 40 86" aria-hidden="true"><use href="#capsule"/></svg>
+</section>
+
+<div class="leaflet">
+<section class="text columns">
+<div>
+  <p id="summary"></p>
+  <p id="live" class="unseen" aria-live="polite"></p>
+  <details>
+    <summary>Show the numbers for each dose</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Numbers for each dose">
+      <table>
+        <thead><tr><th scope="col">Dose</th><th scope="col">Hour</th><th scope="col">Level just before, mg/L</th><th scope="col">Highest level after, mg/L</th></tr></thead>
+        <tbody id="dose-rows"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+<div>
+  <p><strong>Repeated doses are the model's prediction.</strong> The data covers one dose per person, so nothing here has been checked against people who took several.</p>
+  <p class="soft">The steady level is what the model would settle at, just before each dose, if the doses never stopped.</p>
+</div>
+</section>
+
+<section class="accuracy" aria-labelledby="accuracy-title">
+  <h2 id="accuracy-title">Is the arithmetic right?</h2>
+  <div class="text columns">
+    <p><strong>This tests only the arithmetic.</strong> The curve is built in small time steps with a method called RK4. One dose also has an exact formula, so the gap between them can be measured.</p>
+    <p>A longer step gives a bigger gap. Euler is the simplest way to step through time, and it goes wrong much sooner.</p>
+  </div>
+  <div class="picture">
+    <ul class="legend">
+      <li><span class="key exact"></span>Exact formula</li>
+      <li><span class="key rk4"></span>RK4</li>
+      <li><span class="key euler"></span>Euler</li>
+    </ul>
+    <svg id="step-chart" class="chart" role="img" aria-label="Line chart of one dose over 12 hours, comparing the exact formula, RK4 and Euler" aria-describedby="step-text"></svg>
+  </div>
+  <div class="steps">
+    <label for="step">Step size <output id="step-out" for="step"></output></label>
+    <input id="step" type="range" min="0" max="4" step="1" value="4">
+    <p id="step-text"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Error for each step size">
+      <table>
+        <caption>Biggest gap from the exact formula, mg/L</caption>
+        <thead><tr><th scope="col">Step</th><th scope="col">RK4</th><th scope="col">Smaller by</th><th scope="col">Euler</th><th scope="col">Smaller by</th></tr></thead>
+        <tbody id="step-rows"></tbody>
+      </table>
+    </div>
+    <p class="soft">"Smaller by" compares each row with the one above. RK4 should get close to 16 times as the step halves, and Euler close to 2 times.</p>
+  </div>
+</section>
+
+<section class="text columns">
+<div>
+  <h2>How it works</h2>
+  <p>A dose lands in the gut. It moves into the blood at one rate, ka, and leaves the blood at a slower rate, ke. Each flow depends on how much is left where it comes from.</p>
+  <p id="fit-text"></p>
+  <details>
+    <summary>Show the fit for each person</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Fit for each person">
+      <table>
+        <thead><tr><th scope="col">Person</th><th scope="col">ka, per hour</th><th scope="col">Half-life, hours</th><th scope="col">V/F, litres</th><th scope="col">Typical error, mg/L</th></tr></thead>
+        <tbody id="fit-rows"></tbody>
+      </table>
+    </div>
+    <p class="soft">V/F is the volume the medicine seems to spread through, divided by the share of the dose that reaches the blood. A dose taken by mouth cannot separate the two.</p>
+  </details>
+
+  <h2>Data and code</h2>
+  <p>The readings are the <a href="https://search.r-project.org/R/refmans/datasets/html/Theoph.html">Theoph dataset from R</a>, about theophylline, an asthma medicine. They come from a study by Dr Robert Upton, published by Boeckmann, Sheiner and Beal in 1994. The page holds only the fitted numbers.</p>
+  <p><a class="code-link" href="https://github.com/Anirudh2007/Drug_Dosage_Simulator">Code on GitHub</a></p>
+</div>
+<div>
+  <h2>Limits</h2>
+  <ul class="plain">
+    <li>The data is 12 people, one medicine and one dose each. The readings stop after about a day.</li>
+    <li>The model says twice the dose gives twice the level. The data cannot test that, because everyone took a similar dose.</li>
+    <li>In the 12-person view everyone gets the same dose. The model does not know their weight, age or health.</li>
+    <li>Blood readings alone cannot tell the two rates apart. The model assumes the medicine goes in faster than it goes out.</li>
+    <li>This page does not say what any level would do to a person.</li>
+  </ul>
+</div>
+</section>
+</div>
+</main>
+
+<footer><a href="https://anirudhjain.dev/">Anirudh Jain</a></footer>
+
+<p class="stuck" id="stuck">This page has not finished loading. Check your connection and reload it.</p>
+<script src="params.js"></script>
+<script src="sim.js"></script>
+<script src="chart.js"></script>
+<script src="page.js"></script>
+<script src="motion.js"></script>
+<script src="accuracy.js"></script>
+<svg class="shapes" aria-hidden="true"><defs>
+<g id="foil">
+  <path fill="#c6d0d2" d="M0 0H84V112H0z"/>
+  <path fill="#dbe3e4" d="M0 0H31L19 14L0 9zM84 21L70 12L58 0H84zM0 71L13 82L9 97L0 101zM84 88L73 96L76 112H84zM30 112L38 104L52 112z"/>
+  <path fill="#aebabd" d="M31 0L19 14L36 7L44 0zM0 27L10 21L8 40L0 46zM84 44L76 53L78 70L84 66zM9 97L22 105L18 112H0V101zM60 112L64 103L73 96L76 112z"/>
+  <path fill="#eef3f3" d="M44 0L36 7L52 5L58 0zM8 40L10 21L14 32zM78 70L76 53L73 62zM22 105L9 97L13 90L26 101z"/>
+</g>
+<g id="dome">
+  <path fill="#9fadb0" d="M42 6C60 6 71 20 71 38V74C71 93 60 107 42 107C24 107 13 93 13 74V38C13 20 24 6 42 6z"/>
+  <path fill="#e9efef" d="M42 9C58 9 68 22 68 39V74C68 91 58 103 42 103C27 103 17 91 17 74V39C17 22 27 9 42 9z"/>
+  <path fill="#c9d3d5" d="M42 14C55 14 63 25 63 40V73C63 88 55 98 42 98C30 98 22 88 22 73V40C22 25 30 14 42 14z"/>
+</g>
+<g id="capsule">
+  <path fill="#7f1424" opacity=".28" d="M27 40C27 28 34 21 44 21C54 21 60 29 60 40V76C60 88 54 97 44 97C34 97 27 88 27 76z"/>
+  <path fill="#fff" d="M28 50H55V77C55 87 50 93 41.500 93C33 93 28 87 28 77z"/>
+  <path fill="#d5dedd" d="M48 50H55V77C55 87 50 93 41.500 93C39 93 37 92.500 35.500 91.700C44 90 48 84 48 75z"/>
+  <path fill="#d3203a" d="M26.500 33C26.500 23 32 17 41.500 17C51 17 56.500 23 56.500 33V57C52 60.500 31 60.500 26.500 57z"/>
+  <path fill="#a0132a" d="M49 57.800V32C49 24 46 19.500 41.500 17C51 17 56.500 23 56.500 33V57C54.500 57.900 52 57.700 49 57.800z"/>
+  <path fill="none" stroke="#a0132a" stroke-width="1.500" d="M26.800 52.500C32 55.500 51 55.500 56.200 52.500"/>
+  <path fill="#ff8f9b" d="M31.500 33C31.500 27 33.500 24 36.500 22.500C35.500 26 35.300 29 35.300 34V47C35.300 49.500 31.500 49.500 31.500 47z"/>
+  <path fill="#fff" opacity=".9" d="M32 63C32 61.500 35 61.500 35 63V76C35 78 32.500 78 32 76z"/>
+</g>
+<g id="gloss">
+  <path fill="#fff" opacity=".75" d="M21 38C21 27 26 18.500 33 15.500C27.500 21 25.500 29 25.500 39V58C25.500 60 21 60 21 58z"/>
+  <path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M64 70C64 82 59 91 52 95"/>
+</g>
+<g id="torn">
+  <path fill="#5c6b6d" d="M26 30L37 24L41 31L50 22L58 35L54 45L61 56L55 68L59 82L48 80L43 93L35 84L26 86L29 71L23 60L30 48z"/>
+  <path fill="#0c2b24" opacity=".5" d="M32 34L41 35L51 30L54 38L49 46L56 57L50 69L53 77L45 75L41 86L36 78L31 78L34 68L29 59L35 48z"/>
+  <path fill="#f4f8f8" d="M26 30L37 24L36 37zM58 35L50 22L46 34zM61 56L54 45L50 55zM59 82L55 68L48 76zM35 84L43 93L43 79zM23 60L30 48L35 58zM26 86L29 71L36 77z"/>
+  <path fill="#b3bfc1" d="M26 30L36 37L31 38zM50 22L46 34L43 32zM54 45L50 55L48 46zM55 68L48 76L48 69zM43 93L43 79L39 82zM30 48L35 58L36 50zM29 71L36 77L37 70z"/>
+</g>
+<g id="dent"><path fill="none" stroke="#7d8d90" stroke-width="1.600" stroke-linecap="round" d="M20 34C26 38 30 32 34 36M64 44C58 46 58 52 53 52M20 70C26 68 28 74 33 72M62 78C57 76 55 82 50 80"/><path fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" d="M21 37C27 41 30 35 34 39M63 47C58 49 58 55 53 55"/></g>
+</defs></svg>
+</body>
+</html>
